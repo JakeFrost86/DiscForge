@@ -2,7 +2,7 @@
 
 <img src="assets/icon.png" width="128" alt="DiscForge icon">
 
-**Burn, rip and back up CDs, DVDs and Blu-ray discs on iPad** with a standard external USB optical drive.
+**Burn, rip and back up CDs, DVDs and Blu-ray discs on iPad** (M-series chip) with a standard external USB optical drive.
 
 Website: https://jakefrost86.github.io/DiscForge/
 
