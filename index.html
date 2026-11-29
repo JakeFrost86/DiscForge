@@ -4,285 +4,379 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DiscForge — Burn CDs, DVDs and Blu-ray discs on iPad</title>
-<meta name="description" content="DiscForge lets you read, back up, rip and burn CDs, DVDs and Blu-ray discs on iPad with an M-series chip and a standard external USB optical drive.">
+<meta name="description" content="DiscForge lets you read, copy, back up, rip and burn CDs, DVDs and Blu-ray discs on iPad with an M-series chip and a standard external USB optical drive.">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <meta property="og:title" content="DiscForge">
-<meta property="og:description" content="Burn, rip and back up CDs, DVDs and Blu-ray discs on iPad.">
+<meta property="og:description" content="Read, copy, rip and burn CDs, DVDs and Blu-ray discs on iPad.">
 <meta property="og:image" content="assets/icon.png">
 <style>
+  @property --a1{syntax:'<color>';inherits:true;initial-value:#3b3fd8}
+  @property --a2{syntax:'<color>';inherits:true;initial-value:#8b5cf6}
   :root{
-    --bg:#07060d; --panel:#110f1c; --line:#262238; --text:#efeaff; --dim:#a39cc0;
-    --cyan:#22d3ee; --violet:#8b5cf6; --pink:#ec4899; --flame:#f97316; --gold:#facc15;
-    --grad:linear-gradient(100deg,var(--cyan),var(--violet) 45%,var(--pink) 75%,var(--flame));
+    --bg:#06050c; --panel:rgba(255,255,255,.05); --line:rgba(255,255,255,.1); --text:#f3efff; --dim:#aaa3c8;
+    --grad:linear-gradient(100deg,#22d3ee,#8b5cf6 45%,#ec4899 75%,#f97316);
+    --ease:cubic-bezier(.2,.8,.2,1);
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
-  body{background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;overflow-x:hidden}
-  a{color:inherit}
-  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  body{background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;overflow-x:hidden;
+    transition:--a1 .9s var(--ease),--a2 .9s var(--ease)}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 28px}
 
-  /* glow background */
-  .aura{position:fixed;inset:-20vmax;z-index:-1;pointer-events:none;
+  .sky{position:fixed;inset:0;z-index:-2;pointer-events:none;
     background:
-      radial-gradient(40vmax 40vmax at 15% 10%,rgba(34,211,238,.13),transparent 60%),
-      radial-gradient(45vmax 45vmax at 90% 20%,rgba(139,92,246,.16),transparent 60%),
-      radial-gradient(40vmax 40vmax at 70% 100%,rgba(249,115,22,.10),transparent 60%);}
+      radial-gradient(60vmax 50vmax at 85% 10%,color-mix(in srgb,var(--a1) 38%,transparent),transparent 65%),
+      radial-gradient(55vmax 55vmax at 0% 100%,color-mix(in srgb,var(--a2) 30%,transparent),transparent 65%),
+      var(--bg)}
+  .grain{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.06;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
 
-  nav{position:sticky;top:0;z-index:10;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-    background:rgba(7,6,13,.7);border-bottom:1px solid var(--line)}
-  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
-  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;text-decoration:none;letter-spacing:-.01em}
-  .brand img{width:34px;height:34px}
-  nav ul{display:flex;gap:28px;list-style:none}
-  nav ul a{text-decoration:none;color:var(--dim);font-size:15px;transition:color .2s}
-  nav ul a:hover{color:var(--text)}
+  .progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:var(--grad);z-index:60}
 
-  /* hero */
-  .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding-top:96px;padding-bottom:80px}
-  .tag{display:inline-block;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
-    color:var(--cyan);border:1px solid rgba(34,211,238,.35);border-radius:999px;padding:6px 14px;margin-bottom:24px}
-  h1{font-size:clamp(40px,6vw,68px);line-height:1.03;letter-spacing:-.035em;font-weight:800}
-  h1 .g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .lead{font-size:20px;color:var(--dim);margin:24px 0 36px;max-width:560px}
-  .cta{display:flex;gap:14px;flex-wrap:wrap}
-  .btn{display:inline-flex;align-items:center;gap:10px;padding:14px 26px;border-radius:999px;font-weight:600;text-decoration:none;font-size:16px;transition:transform .2s,box-shadow .2s}
-  .btn.primary{background:var(--grad);color:#fff;box-shadow:0 10px 40px -10px rgba(236,72,153,.6)}
+  nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:6px;
+    padding:6px 6px 6px 14px;border-radius:999px;background:rgba(14,12,26,.62);border:1px solid var(--line);
+    backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);transition:transform .5s var(--ease)}
+  nav.hide{transform:translate(-50%,-90px)}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;margin-right:8px}
+  .brand img{width:28px;height:28px}
+  nav .links{display:flex;position:relative}
+  nav .links a{position:relative;z-index:1;padding:8px 14px;font-size:14px;color:var(--dim);border-radius:999px;transition:color .3s}
+  nav .links a.on{color:#fff}
+  nav .pill{position:absolute;top:0;left:0;height:100%;width:0;border-radius:999px;background:rgba(255,255,255,.12);
+    transition:transform .45s var(--ease),width .45s var(--ease)}
+
+  .hero{min-height:100vh;display:grid;grid-template-columns:1fr 1.15fr;gap:40px;align-items:center;padding-top:110px;padding-bottom:60px}
+  .tag{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:7px 14px;margin-bottom:26px}
+  .tag i{width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 12px #34d399}
+  h1{font-size:clamp(44px,6.4vw,84px);line-height:.98;letter-spacing:-.045em;font-weight:800}
+  h1 .line{display:block;overflow:hidden;padding-bottom:.08em}
+  h1 .line span{display:block;transform:translateY(105%);animation:rise 1s var(--ease) forwards}
+  h1 .g{background:var(--grad);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rise 1s var(--ease) .12s forwards,shine 6s linear infinite}
+  @keyframes rise{to{transform:none}}
+  @keyframes shine{to{background-position:-200% 0}}
+  .lead{font-size:20px;color:var(--dim);margin:26px 0 34px;max-width:520px}
+  .cta{display:flex;gap:12px;flex-wrap:wrap}
+  .btn{position:relative;display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border-radius:999px;font-weight:650;overflow:hidden;
+    transition:transform .35s var(--ease)}
+  .btn.primary{background:var(--grad);color:#fff;box-shadow:0 12px 40px -12px rgba(236,72,153,.7)}
+  .btn.primary::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-120%);transition:transform .8s var(--ease)}
+  .btn.primary:hover::after{transform:translateX(120%)}
   .btn.ghost{border:1px solid var(--line);background:var(--panel)}
-  .btn:hover{transform:translateY(-2px)}
-  .note{margin-top:18px;font-size:14px;color:var(--dim)}
+  .btn:hover{transform:translateY(-3px)}
+  .meta{margin-top:22px;font-size:14px;color:var(--dim)}
 
-  .stage{position:relative;aspect-ratio:1;max-width:460px;justify-self:center;width:100%}
-  .stage .ring{position:absolute;inset:6%;border-radius:50%;
-    background:conic-gradient(from 0deg,var(--cyan),var(--violet),var(--pink),var(--flame),var(--gold),var(--cyan));
-    filter:blur(48px);opacity:.45;animation:spin 14s linear infinite}
-  .stage img{position:relative;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 30px 60px rgba(139,92,246,.35))}
+  .scene{perspective:1600px}
+  .ipad{position:relative;border-radius:34px;padding:14px;background:linear-gradient(145deg,#2a2833,#0d0c12);
+    box-shadow:0 0 0 1px rgba(255,255,255,.12) inset,0 60px 120px -40px color-mix(in srgb,var(--a1) 70%,transparent),0 30px 60px -30px #000;
+    transform-style:preserve-3d;transition:transform .6s var(--ease)}
+  .screen{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:1272/936;background:#000}
+  .screen img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+    clip-path:inset(0 0 0 100%);transform:scale(1.06);transition:clip-path 1s var(--ease),transform 1.4s var(--ease)}
+  .screen img.on{clip-path:inset(0 0 0 0);transform:none;z-index:2}
+  .screen img.out{clip-path:inset(0 0 0 0);transform:translateX(-8%) scale(.98);z-index:1;transition:transform 1s var(--ease)}
+  .glare{position:absolute;inset:14px;border-radius:20px;pointer-events:none;z-index:5;
+    background:linear-gradient(120deg,rgba(255,255,255,.14),transparent 40%)}
+  .hero .disc{position:absolute;width:150px;right:-40px;bottom:-50px;z-index:6;animation:float 6s ease-in-out infinite;
+    filter:drop-shadow(0 20px 40px rgba(139,92,246,.6));transform:translateZ(80px)}
+  .hero .disc img{width:100%;animation:spin 18s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes float{50%{translate:0 -14px}}
+  .dots{display:flex;gap:8px;justify-content:center;margin-top:30px}
+  .dots button{width:8px;height:8px;border-radius:99px;border:0;background:rgba(255,255,255,.25);cursor:pointer;transition:width .5s var(--ease),background .5s}
+  .dots button.on{width:28px;background:#fff}
 
-  section{padding:88px 0}
-  .kicker{color:var(--pink);font-weight:700;font-size:14px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px}
-  h2{font-size:clamp(30px,4vw,44px);letter-spacing:-.03em;line-height:1.1;margin-bottom:16px}
-  .sub{color:var(--dim);font-size:18px;max-width:640px}
+  .rv{transform:translateY(50px);transition:transform 1s var(--ease)}
+  .rv.in{transform:none}
+  .mask{clip-path:inset(0 0 100% 0);transition:clip-path 1.1s var(--ease)}
+  .mask.in{clip-path:inset(-10% 0 -10% 0)}
 
-  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:48px}
-  .card{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01));border:1px solid var(--line);
-    border-radius:22px;padding:28px;transition:border-color .25s,transform .25s}
-  .card:hover{border-color:rgba(139,92,246,.55);transform:translateY(-3px)}
-  .ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;margin-bottom:18px;
-    background:rgba(139,92,246,.14);border:1px solid rgba(139,92,246,.35)}
-  .ico svg{width:24px;height:24px;stroke:var(--text);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-  .card h3{font-size:19px;margin-bottom:8px;letter-spacing:-.01em}
-  .card p{color:var(--dim);font-size:15px}
+  section{position:relative}
+  .kicker{font-weight:800;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:color-mix(in srgb,var(--a1) 55%,#fff);margin-bottom:12px}
+  h2{font-size:clamp(34px,4.6vw,60px);letter-spacing:-.04em;line-height:1.04}
+  .sub{color:var(--dim);font-size:19px;max-width:620px;margin-top:16px}
 
-  .shots{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:48px}
-  .shot{margin:0}
-  .shot .frame{border-radius:22px;padding:10px;background:#000;border:1px solid var(--line);
-    box-shadow:0 30px 70px -30px rgba(139,92,246,.55)}
-  .shot img{display:block;width:100%;border-radius:13px}
-  .shot figcaption{margin-top:14px;color:var(--dim);font-size:15px}
-  .shot figcaption strong{color:var(--text);display:block;font-size:17px;margin-bottom:2px}
-  .media{display:flex;flex-wrap:wrap;gap:10px;margin-top:36px}
-  .chip{padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:14px;font-weight:600}
-  .chip b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .marquee{overflow:hidden;border-block:1px solid var(--line);padding:22px 0;
+    mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+  .track{display:flex;gap:56px;width:max-content;animation:slide 38s linear infinite}
+  .track span{font-size:22px;font-weight:700;letter-spacing:-.02em;color:rgba(255,255,255,.55);white-space:nowrap}
+  .track span b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  @keyframes slide{to{transform:translateX(-50%)}}
 
-  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:48px;counter-reset:s}
-  .step{position:relative;padding:28px;border-radius:22px;border:1px solid var(--line);background:var(--panel)}
-  .step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;
-    background:var(--grad);font-weight:800;margin-bottom:18px}
-  .step h3{font-size:18px;margin-bottom:6px}
-  .step p{color:var(--dim);font-size:15px}
+  .tour{display:grid;grid-template-columns:.9fr 1.1fr;gap:70px;padding-top:120px;padding-bottom:60px}
+  .steps .step{min-height:80vh;display:flex;flex-direction:column;justify-content:center;padding-right:10px}
+  .step .num{font-size:14px;font-weight:800;color:var(--dim);display:flex;align-items:center;gap:12px;margin-bottom:18px}
+  .step .num::after{content:"";height:1px;width:60px;background:var(--line)}
+  .step h3{font-size:clamp(30px,3.4vw,46px);letter-spacing:-.035em;line-height:1.05;margin-bottom:16px}
+  .step p{color:var(--dim);font-size:18px;max-width:470px}
+  .step ul{list-style:none;margin-top:22px;display:grid;gap:10px}
+  .step li{display:flex;gap:12px;align-items:center;font-weight:600}
+  .step li::before{content:"";width:22px;height:22px;flex:0 0 22px;border-radius:7px;
+    background:color-mix(in srgb,var(--a1) 55%,#fff) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center/14px no-repeat}
+  .step .shot-m{display:none}
+  .stick{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:center}
+  .stick .ipad{transform:rotateY(-10deg) rotateX(4deg)}
+  .chapter{margin-top:26px;display:flex;justify-content:space-between;align-items:center;color:var(--dim);font-size:14px;font-weight:700}
+  .chapter .bar{flex:1;height:3px;margin:0 16px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}
+  .chapter .bar i{display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(.125);background:color-mix(in srgb,var(--a1) 60%,#fff);transition:transform .6s var(--ease)}
 
-  .split{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
-  .list{list-style:none;margin-top:24px}
-  .list li{padding:14px 0;border-bottom:1px solid var(--line);display:flex;gap:12px;color:var(--dim)}
-  .list li::before{content:"";flex:0 0 8px;height:8px;margin-top:9px;border-radius:50%;background:var(--grad)}
-  .list li strong{color:var(--text);font-weight:600}
-  .box{border:1px solid var(--line);border-radius:22px;padding:32px;background:var(--panel)}
-  .box h3{font-size:20px;margin-bottom:10px}
-  .box p{color:var(--dim);font-size:15px;margin-bottom:12px}
-  code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;background:rgba(255,255,255,.06);padding:2px 6px;border-radius:6px;color:var(--text)}
+  .bento{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-top:54px}
+  .tile{position:relative;grid-column:span 2;border-radius:26px;padding:28px;background:var(--panel);border:1px solid var(--line);overflow:hidden;
+    transition:transform 1s var(--ease),border-color .4s}
+  .tile.w3{grid-column:span 3}
+  .tile:hover{border-color:rgba(255,255,255,.28)}
+  .tile::before{content:"";position:absolute;width:320px;height:320px;left:var(--mx,-400px);top:var(--my,-400px);translate:-50% -50%;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,255,255,.12),transparent 60%);pointer-events:none}
+  .tile h3{font-size:21px;letter-spacing:-.02em;margin:16px 0 8px}
+  .tile p{color:var(--dim);font-size:15px}
+  .hex{width:52px;height:52px;display:grid;place-items:center;clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%);background:var(--c);transition:transform .6s var(--ease)}
+  .tile:hover .hex{transform:rotate(60deg)}
+  .tile:hover .hex svg{transform:rotate(-60deg)}
+  .hex svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .6s var(--ease)}
+  .media{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .media span{font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04)}
 
-  .band{margin:40px 0 0;border-radius:28px;padding:56px;text-align:center;position:relative;overflow:hidden;
-    background:radial-gradient(120% 140% at 50% 0%,rgba(139,92,246,.25),transparent 60%),var(--panel);border:1px solid var(--line)}
-  .band h2{margin-bottom:12px}
-  .band .sub{margin:0 auto 28px}
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:54px}
+  .card{border-radius:26px;padding:34px;background:var(--panel);border:1px solid var(--line)}
+  .card h3{font-size:22px;margin-bottom:14px;letter-spacing:-.02em}
+  .card p,.card li{color:var(--dim);font-size:15px}
+  .card ul{list-style:none;display:grid;gap:12px}
+  .card li strong{color:var(--text)}
+  code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;background:rgba(255,255,255,.08);padding:2px 6px;border-radius:6px;color:var(--text)}
 
-  footer{padding:40px 0 56px;color:var(--dim);font-size:14px;border-top:1px solid var(--line);margin-top:40px}
-  footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+  .end{text-align:center;padding-top:170px;padding-bottom:120px}
+  .end .big{width:170px;margin:0 auto 34px;display:block;animation:spin 14s linear infinite;filter:drop-shadow(0 30px 60px rgba(236,72,153,.5))}
+  .end .sub{margin:16px auto 30px}
+  footer{border-top:1px solid var(--line);padding:34px 0 50px;color:var(--dim);font-size:14px}
+  footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 
-  @media (max-width:860px){
-    nav ul{display:none}
-    .hero{grid-template-columns:1fr;padding-top:56px;text-align:left}
-    .stage{max-width:320px;order:-1}
-    .grid,.steps,.split,.shots{grid-template-columns:1fr}
-    .band{padding:36px 24px}
+  @media (max-width:900px){
+    nav .links{display:none}
+    .hero,.tour,.duo{grid-template-columns:1fr}
+    .hero{padding-top:100px;min-height:auto}
+    .hero .disc{width:96px;right:-6px;bottom:-34px}
+    .stick{display:none}
+    .steps .step{min-height:auto;padding:40px 0}
+    .step .shot-m{display:block;margin-top:26px;border-radius:18px;overflow:hidden;border:8px solid #15131c}
+    .step .shot-m img{display:block;width:100%}
+    .tour{padding-top:80px}
+    .bento{grid-template-columns:1fr}
+    .tile,.tile.w3{grid-column:auto}
   }
-  @media (prefers-reduced-motion:reduce){.stage .ring{animation:none}}
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+    h1 .line span,h1 .g,.rv{transform:none}
+    .mask{clip-path:none}
+  }
 </style>
 </head>
 <body>
-<div class="aura"></div>
+<div class="sky"></div><div class="grain"></div>
+<div class="progress" id="progress"></div>
 
-<nav>
-  <div class="wrap">
-    <a class="brand" href="#"><img src="assets/icon.png" alt="">DiscForge</a>
-    <ul>
-      <li><a href="#features">Features</a></li>
-      <li><a href="#screens">Screenshots</a></li>
-      <li><a href="#how">How it works</a></li>
-      <li><a href="#drives">Drives</a></li>
-      <li><a href="#driver">The driver</a></li>
-    </ul>
+<nav id="nav">
+  <a class="brand" href="#top"><img src="assets/icon.png" alt="">DiscForge</a>
+  <div class="links" id="links">
+    <span class="pill" id="pill"></span>
+    <a href="#tour" data-s="tour">Tour</a>
+    <a href="#features" data-s="features">Features</a>
+    <a href="#drives" data-s="drives">Drives</a>
+    <a href="#driver" data-s="driver">Driver</a>
   </div>
 </nav>
 
-<header class="wrap hero">
+<header class="wrap hero" id="top" data-a1="#3b3fd8" data-a2="#8b5cf6">
   <div>
-    <span class="tag">For iPad with M‑series chip</span>
-    <h1>Your discs, <span class="g">forged on iPad.</span></h1>
-    <p class="lead">DiscForge turns your iPad into a complete disc studio. Plug in an external USB optical drive and read, back up, rip and burn CDs, DVDs and Blu‑ray discs — no Mac or PC needed.</p>
-    <div class="cta">
-      <a class="btn primary" href="#features">Discover DiscForge</a>
+    <span class="tag"><i></i>For iPad with M‑series chip</span>
+    <h1><span class="line"><span>Your discs,</span></span><span class="line"><span class="g">forged on iPad.</span></span></h1>
+    <p class="lead rv">Plug in an external USB optical drive and read, copy, back up, rip and burn CDs, DVDs and Blu‑ray discs. No Mac or PC needed.</p>
+    <div class="cta rv">
+      <a class="btn primary" href="#tour">Take the tour</a>
       <a class="btn ghost" href="#drives">Compatible drives</a>
     </div>
-    <p class="note">Coming soon to the App Store for iPad.</p>
+    <p class="meta rv">Coming soon to the App Store for iPad.</p>
   </div>
-  <div class="stage">
-    <div class="ring"></div>
-    <img src="assets/icon.png" alt="DiscForge app icon: an iridescent disc with a flame">
+  <div>
+    <div class="scene" id="heroScene">
+      <div class="ipad" id="heroPad">
+        <div class="screen" id="heroScreen">
+          <img src="assets/info.jpg" alt="Disc information" class="on">
+          <img src="assets/browse.jpg" alt="Browsing files on a disc">
+          <img src="assets/burning.jpg" alt="Burning a disc">
+          <img src="assets/scan.jpg" alt="Disc quality scan">
+          <img src="assets/canvas.jpg" alt="Disc Canvas Studio">
+        </div>
+        <div class="glare"></div>
+        <div class="disc"><img src="assets/icon.png" alt=""></div>
+      </div>
+    </div>
+    <div class="dots" id="heroDots"></div>
   </div>
 </header>
 
-<section id="features">
-  <div class="wrap">
-    <p class="kicker">Features</p>
-    <h2>Everything a disc burner does.<br>Right on your iPad.</h2>
-    <p class="sub">iPadOS can't talk to optical drives on its own. DiscForge brings its own driver, so the drive you already own just works.</p>
+<div class="marquee"><div class="track" id="track">
+  <span><b>CD</b></span><span>Samsung / TSST</span><span><b>DVD</b></span><span>LG</span><span>ASUS</span><span><b>Blu‑ray</b></span><span>Pioneer</span><span>Panasonic</span><span><b>BD‑RE</b></span><span>Buffalo</span><span>I‑O DATA</span><span><b>Audio CD</b></span><span>Logitec</span><span>Lite‑On</span><span><b>ISO · UDF</b></span><span>HP</span>
+</div></div>
 
-    <div class="grid">
-      <div class="card">
-        <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3v3M21 12h-3"/></svg></div>
-        <h3>Burn data discs</h3>
-        <p>Write files and ISO / UDF images to CD, DVD and Blu‑ray, with automatic verification of what was written.</p>
-      </div>
-      <div class="card">
-        <div class="ico"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
-        <h3>Audio CDs</h3>
-        <p>Create audio CDs that play in any stereo or car, and rip your own audio CDs back to your iPad.</p>
-      </div>
-      <div class="card">
-        <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/><path d="M12 4v11M7 10l5 5 5-5"/></svg></div>
-        <h3>Read &amp; copy files</h3>
-        <p>Browse the files on any data disc, copy single files or whole folders to your iPad or drag them into Files, or save a full ISO image of the disc.</p>
-      </div>
-      <div class="card">
-        <div class="ico"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></div>
-        <h3>Erase &amp; reuse</h3>
-        <p>Blank and format rewritable media, such as BD‑RE, so every disc can be used again and again.</p>
-      </div>
-      <div class="card">
-        <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14c1.5-3 3-4 4-4s2.5 1 4 4"/><circle cx="9" cy="9" r="1"/></svg></div>
-        <h3>Disc Canvas Studio</h3>
-        <p>Draw a picture right onto the shiny side of a blank disc, using the drive's own laser. Calibrated per disc model for sharp results.</p>
-      </div>
-      <div class="card">
-        <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 21h10M12 18v3"/><path d="M7 9h6M7 13h10"/></svg></div>
-        <h3>Catalog &amp; player</h3>
-        <p>Find any file on your discs even when the disc isn't in the drive, play CDs (also over AirPlay) and back up your Photos library to disc.</p>
+<section id="tour" class="wrap tour">
+  <div class="steps">
+    <div class="step" data-i="0" data-a1="#3b3fd8" data-a2="#6d28d9">
+      <div class="num">01 · Insert</div>
+      <h3>Pop in a disc.<br>DiscForge reads it.</h3>
+      <p>The moment a disc goes in, you see what it is, how much is on it and what you can do with it.</p>
+      <ul><li>CD, DVD and Blu‑ray</li><li>Drive model and connection</li><li>One tap to the right tool</li></ul>
+      <div class="shot-m"><img src="assets/info.jpg" alt="" loading="lazy"></div>
+    </div>
+    <div class="step" data-i="1" data-a1="#059669" data-a2="#0d9488">
+      <div class="num">02 · Copy</div>
+      <h3>Every file,<br>right on your iPad.</h3>
+      <p>Browse the folders on the disc, pick single files or whole folders and copy them to your iPad, or drag them straight into the Files app.</p>
+      <ul><li>Search and sort</li><li>Choose or create the destination folder</li><li>Drag &amp; drop into Files</li></ul>
+      <div class="shot-m"><img src="assets/browse.jpg" alt="" loading="lazy"></div>
+    </div>
+    <div class="step" data-i="2" data-a1="#7c3aed" data-a2="#a21caf">
+      <div class="num">03 · Image</div>
+      <h3>The whole disc,<br>in one file.</h3>
+      <p>Save an exact copy of the entire disc as an ISO, or an audio CD as BIN/CUE, wherever you want.</p>
+      <div class="shot-m"><img src="assets/iso.jpg" alt="" loading="lazy"></div>
+    </div>
+    <div class="step" data-i="3" data-a1="#ea580c" data-a2="#b91c1c">
+      <div class="num">04 · Burn</div>
+      <h3>Burn data, images<br>and music.</h3>
+      <p>Files and folders as ISO 9660 or UDF, disc images, audio CDs from your music, and erase or format for rewritable media.</p>
+      <ul><li>Every phase explained in plain words</li><li>Verification after writing</li><li>Series of discs for big backups</li></ul>
+      <div class="shot-m"><img src="assets/burning.jpg" alt="" loading="lazy"></div>
+    </div>
+    <div class="step" data-i="4" data-a1="#db2777" data-a2="#9d174d">
+      <div class="num">05 · Create</div>
+      <h3>Draw with<br>the laser.</h3>
+      <p>Disc Canvas Studio turns a photo, a drawing or some text into data that, written along the spiral, shows up as a picture on the shiny side of the disc.</p>
+      <div class="shot-m"><img src="assets/canvas.jpg" alt="" loading="lazy"></div>
+    </div>
+    <div class="step" data-i="5" data-a1="#16a34a" data-a2="#4d7c0f">
+      <div class="num">06 · Care</div>
+      <h3>Is your old disc<br>still healthy?</h3>
+      <p>A quality scan draws a live map of the disc: good, slow and unreadable zones. Check every file, and rescue what can still be read into an image.</p>
+      <div class="shot-m"><img src="assets/scan.jpg" alt="" loading="lazy"></div>
+    </div>
+    <div class="step" data-i="6" data-a1="#0284c7" data-a2="#1d4ed8">
+      <div class="num">07 · Rip</div>
+      <h3>Your CDs,<br>track by track.</h3>
+      <p>Extract the audio of your own CDs to your iPad, with live progress for every track.</p>
+      <div class="shot-m"><img src="assets/rip.jpg" alt="" loading="lazy"></div>
+    </div>
+    <div class="step" data-i="7" data-a1="#ca8a04" data-a2="#a16207">
+      <div class="num">08 · Keep</div>
+      <h3>Find anything,<br>even offline.</h3>
+      <p>The catalog remembers what is on each disc, so you can find a file without the disc in the drive. Play CDs, also over AirPlay, and back up your Photos library to disc.</p>
+      <div class="shot-m"><img src="assets/utility.jpg" alt="" loading="lazy"></div>
+    </div>
+  </div>
+  <div class="stick">
+    <div class="scene" id="tourScene">
+      <div class="ipad" id="tourPad">
+        <div class="screen" id="tourScreen">
+          <img src="assets/info.jpg" alt="Disc information" class="on">
+          <img src="assets/browse.jpg" alt="Browsing files on a disc">
+          <img src="assets/iso.jpg" alt="Create ISO">
+          <img src="assets/burning.jpg" alt="Burning a disc">
+          <img src="assets/canvas.jpg" alt="Disc Canvas Studio">
+          <img src="assets/scan.jpg" alt="Disc quality scan">
+          <img src="assets/rip.jpg" alt="Audio extraction">
+          <img src="assets/utility.jpg" alt="Utility">
+        </div>
+        <div class="glare"></div>
       </div>
     </div>
+    <div class="chapter"><span id="chNum">01</span><span class="bar"><i id="chBar"></i></span><span>08</span></div>
+  </div>
+</section>
 
-    <div class="media">
-      <span class="chip"><b>CD</b></span><span class="chip"><b>DVD</b></span><span class="chip"><b>Blu‑ray</b></span><span class="chip"><b>Rewritable media</b></span>
+<section id="features" class="wrap" data-a1="#6d28d9" data-a2="#db2777" style="padding-top:80px">
+  <p class="kicker rv">Everything in one app</p>
+  <h2 class="mask">A complete disc studio.</h2>
+  <p class="sub rv">iPadOS can't talk to optical drives on its own. DiscForge brings its own driver, so the drive you already own just works.</p>
+  <div class="bento">
+    <div class="tile w3 rv" style="--c:linear-gradient(135deg,#34d399,#059669)">
+      <div class="hex"><svg viewBox="0 0 24 24"><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/><path d="M12 4v11M7 10l5 5 5-5"/></svg></div>
+      <h3>Read &amp; copy files</h3><p>Browse any data disc and copy single files or whole folders to your iPad, or drag them into Files.</p>
+    </div>
+    <div class="tile w3 rv" style="--c:linear-gradient(135deg,#a78bfa,#7c3aed)">
+      <div class="hex"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></div>
+      <h3>Disc images</h3><p>Exact ISO copies of whole discs, BIN/CUE for audio CDs, and burning of images back to disc.</p>
+    </div>
+    <div class="tile rv" style="--c:linear-gradient(135deg,#fb923c,#dc2626)">
+      <div class="hex"><svg viewBox="0 0 24 24"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-9z"/></svg></div>
+      <h3>Burn</h3><p>Data discs in ISO 9660 or UDF, audio CDs, verification after writing.</p>
+      <div class="media"><span>CD</span><span>DVD</span><span>Blu‑ray</span></div>
+    </div>
+    <div class="tile rv" style="--c:linear-gradient(135deg,#f472b6,#be185d)">
+      <div class="hex"><svg viewBox="0 0 24 24"><path d="M18 2l4 4-12 12H6v-4L18 2z"/><path d="M3 22h7"/></svg></div>
+      <h3>Disc Canvas Studio</h3><p>Pictures drawn by the data itself on the shiny side of a blank disc.</p>
+    </div>
+    <div class="tile rv" style="--c:linear-gradient(135deg,#4ade80,#15803d)">
+      <div class="hex"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div>
+      <h3>Health &amp; rescue</h3><p>Quality scan, file check and recovery of damaged discs.</p>
+    </div>
+    <div class="tile w3 rv" style="--c:linear-gradient(135deg,#38bdf8,#1d4ed8)">
+      <div class="hex"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+      <h3>Audio CDs</h3><p>Rip your own CDs track by track, play them over AirPlay, and burn new ones from your music.</p>
+    </div>
+    <div class="tile w3 rv" style="--c:linear-gradient(135deg,#94a3b8,#475569)">
+      <div class="hex"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></div>
+      <h3>Erase &amp; reuse</h3><p>Blank and format rewritable media, such as BD‑RE, so every disc can be used again.</p>
     </div>
   </div>
 </section>
 
-<section id="screens">
-  <div class="wrap">
-    <p class="kicker">Screenshots</p>
-    <h2>Designed for iPad.</h2>
-    <p class="sub">A colorful, full-screen app with one place for every task. Shown here with the Italian interface; some screens show a demo job.</p>
-    <div class="shots">
-      <figure class="shot"><div class="frame"><img src="assets/info.jpg" alt="Disc information" loading="lazy"></div>
-        <figcaption><strong>Know your disc</strong>Insert a disc and DiscForge tells you what it is and what you can do with it.</figcaption></figure>
-      <figure class="shot"><div class="frame"><img src="assets/browse.jpg" alt="Browsing the files on a disc" loading="lazy"></div>
-        <figcaption><strong>Read &amp; copy files</strong>Browse every folder on the disc, pick files or whole folders and copy them to your iPad, or drag them straight into Files.</figcaption></figure>
-      <figure class="shot"><div class="frame"><img src="assets/iso.jpg" alt="Create ISO" loading="lazy"></div>
-        <figcaption><strong>Full disc image</strong>Save an exact copy of the whole disc as an ISO, or audio CDs as BIN/CUE.</figcaption></figure>
-      <figure class="shot"><div class="frame"><img src="assets/burn.jpg" alt="DiscForge Burn section" loading="lazy"></div>
-        <figcaption><strong>Burn</strong>Files and folders, disc images, audio CDs, erase or format.</figcaption></figure>
-      <figure class="shot"><div class="frame"><img src="assets/burning.jpg" alt="A burn in progress" loading="lazy"></div>
-        <figcaption><strong>Burning, step by step</strong>Every phase explained in plain words, even across a series of discs.</figcaption></figure>
-      <figure class="shot"><div class="frame"><img src="assets/scan.jpg" alt="Disc quality scan" loading="lazy"></div>
-        <figcaption><strong>Quality scan</strong>A live map of the disc: good, slow and unreadable zones.</figcaption></figure>
-      <figure class="shot"><div class="frame"><img src="assets/rip.jpg" alt="Audio extraction" loading="lazy"></div>
-        <figcaption><strong>Extract audio</strong>Rip your own audio CDs track by track.</figcaption></figure>
-      <figure class="shot"><div class="frame"><img src="assets/canvas.jpg" alt="Disc Canvas Studio" loading="lazy"></div>
-        <figcaption><strong>Disc Canvas Studio</strong>Pictures drawn by the data itself on the shiny side of the disc.</figcaption></figure>
-      <figure class="shot"><div class="frame"><img src="assets/utility.jpg" alt="Utility section" loading="lazy"></div>
-        <figcaption><strong>Utility</strong>Disc catalog, CD player with AirPlay and Photos backup.</figcaption></figure>
-    </div>
-  </div>
-</section>
-
-<section id="how">
-  <div class="wrap">
-    <p class="kicker">How it works</p>
-    <h2>Plug in. Pick. Burn.</h2>
-    <div class="steps">
-      <div class="step"><h3>Connect a drive</h3><p>Plug a standard external USB CD / DVD / Blu‑ray drive into your iPad's USB‑C port. DiscForge recognizes it instantly.</p></div>
-      <div class="step"><h3>Choose what to do</h3><p>Burn files, an image or music, copy a disc, erase a rewritable one, or create Disc Art.</p></div>
-      <div class="step"><h3>Press the button</h3><p>DiscForge handles writing, closing and verifying the disc for you.</p></div>
-    </div>
-  </div>
-</section>
-
-<section id="drives">
-  <div class="wrap split">
-    <div>
-      <p class="kicker">Compatible drives</p>
-      <h2>Works with the drive on your desk.</h2>
-      <p class="sub">DiscForge supports external USB optical drives that use the standard USB Mass Storage (Bulk‑Only) interface — which is almost all of them.</p>
-      <ul class="list">
-        <li><span><strong>Samsung / TSST</strong> — tested with SE‑506AB (Blu‑ray)</span></li>
-        <li><span><strong>LG (Hitachi‑LG)</strong>, <strong>ASUS</strong>, <strong>Pioneer</strong></span></li>
-        <li><span><strong>Panasonic</strong> drives in USB enclosures</span></li>
-        <li><span><strong>Buffalo</strong>, <strong>I‑O DATA</strong>, <strong>Logitec</strong>, <strong>Lite‑On</strong>, <strong>HP</strong></span></li>
-        <li><span>Unbranded drives based on <strong>MediaTek</strong>, <strong>Initio</strong>, <strong>JMicron</strong> or <strong>ASMedia</strong> USB bridges</span></li>
+<section id="drives" class="wrap" data-a1="#0e7490" data-a2="#4338ca" style="padding-top:150px">
+  <p class="kicker rv">Compatible drives</p>
+  <h2 class="mask">Works with the drive<br>on your desk.</h2>
+  <p class="sub rv">DiscForge supports external USB optical drives that use the standard USB Mass Storage (Bulk‑Only) interface — which is almost all of them.</p>
+  <div class="duo">
+    <div class="card rv">
+      <h3>Brands</h3>
+      <ul>
+        <li><strong>Samsung / TSST</strong> — tested with SE‑506AB (Blu‑ray)</li>
+        <li><strong>Panasonic</strong> — tested with UJ265 in a USB enclosure</li>
+        <li><strong>LG</strong>, <strong>ASUS</strong>, <strong>Pioneer</strong></li>
+        <li><strong>Buffalo</strong>, <strong>I‑O DATA</strong>, <strong>Logitec</strong>, <strong>Lite‑On</strong>, <strong>HP</strong></li>
+        <li>Unbranded drives with <strong>MediaTek</strong>, <strong>Initio</strong>, <strong>JMicron</strong> or <strong>ASMedia</strong> USB bridges</li>
       </ul>
     </div>
-    <div class="box">
+    <div class="card rv">
       <h3>What you need</h3>
-      <p>• An iPad with an Apple M‑series chip (M1 or later).</p>
-      <p>• An external USB optical drive. Blu‑ray writing needs a Blu‑ray writer.</p>
-      <p>• For drives that draw more power, a powered USB‑C hub or the drive's own power supply.</p>
+      <ul>
+        <li>An iPad with an Apple <strong>M‑series chip</strong> (M1 or later).</li>
+        <li>An external USB optical drive. Blu‑ray writing needs a Blu‑ray writer.</li>
+        <li>For drives that draw more power, a powered USB‑C hub or the drive's own power supply.</li>
+      </ul>
     </div>
   </div>
 </section>
 
-<section id="driver">
-  <div class="wrap split">
-    <div>
-      <p class="kicker">Under the hood</p>
-      <h2>A real driver, built with DriverKit.</h2>
-      <p class="sub">DiscForge includes a DriverKit driver extension that runs safely in user space, isolated from the system, and talks only to the optical drive you plug in.</p>
+<section id="driver" class="wrap" data-a1="#475569" data-a2="#7c3aed" style="padding-top:150px">
+  <p class="kicker rv">Under the hood</p>
+  <h2 class="mask">A real driver,<br>built with DriverKit.</h2>
+  <p class="sub rv">DiscForge includes a DriverKit driver extension that runs in user space, isolated from the system, and talks only to the optical drive you plug in.</p>
+  <div class="duo">
+    <div class="card rv">
+      <h3>How it connects</h3>
+      <p>Matches USB Mass Storage interfaces only: class <code>8</code>, subclass <code>2</code> / <code>6</code>, protocol <code>0x50</code> (Bulk‑Only Transport), and sends standard SCSI / MMC commands to read, write, close, format and blank discs.</p>
     </div>
-    <div class="box">
-      <h3>Technical details</h3>
-      <p>Matches USB Mass Storage interfaces (class <code>8</code>, subclass <code>2</code> / <code>6</code>, protocol <code>0x50</code> Bulk‑Only Transport).</p>
-      <p>Sends standard SCSI / MMC commands to read, write, close, format and blank discs.</p>
-      <p>The app communicates only with its own driver.</p>
-      <p>DiscForge does not decrypt or circumvent any copy protection (no CSS / AACS). It is meant for your own discs and your own content.</p>
+    <div class="card rv">
+      <h3>Your discs, your content</h3>
+      <p>The app communicates only with its own driver. DiscForge does not decrypt or circumvent any copy protection (no CSS / AACS): it is made for your own discs and your own content.</p>
     </div>
   </div>
+</section>
 
-  <div class="wrap">
-    <div class="band">
-      <h2>Bring discs back to life.</h2>
-      <p class="sub">DiscForge is in development and will be available on the App Store for iPad.</p>
-      <a class="btn primary" href="#">Back to top</a>
-    </div>
-  </div>
+<section class="wrap end" data-a1="#db2777" data-a2="#f97316">
+  <img class="big" src="assets/icon.png" alt="">
+  <h2 class="mask">Bring discs back to life.</h2>
+  <p class="sub rv">DiscForge is in development and will be available on the App Store for iPad.</p>
+  <a class="btn primary rv" href="#top">Back to top</a>
 </section>
 
 <footer>
@@ -291,5 +385,82 @@
     <span>Made for iPad. Blu‑ray Disc™ is a trademark of the Blu‑ray Disc Association.</span>
   </div>
 </footer>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+
+  const track = $('#track'); track.innerHTML += track.innerHTML;
+
+  // screen switcher: new screen wipes in from the right, old one slides away (no fades)
+  function switcher(screen) {
+    const imgs = [...screen.querySelectorAll('img')]; let cur = 0;
+    return i => {
+      if (i === cur) return;
+      const prev = imgs[cur];
+      imgs.forEach(im => im.classList.remove('out'));
+      prev.classList.remove('on'); prev.classList.add('out');
+      imgs[i].classList.add('on'); cur = i;
+      setTimeout(() => prev.classList.remove('out'), 1000);
+    };
+  }
+
+  const heroGo = switcher($('#heroScreen'));
+  const dots = $('#heroDots'); const n = $('#heroScreen').children.length; let hi = 0, timer;
+  for (let i = 0; i < n; i++) { const b = document.createElement('button'); b.ariaLabel = 'Screen ' + (i + 1); b.onclick = () => { show(i); restart(); }; dots.append(b); }
+  function show(i) { hi = i; heroGo(i); [...dots.children].forEach((d, k) => d.classList.toggle('on', k === i)); }
+  function restart() { clearInterval(timer); if (!reduce) timer = setInterval(() => show((hi + 1) % n), 3800); }
+  show(0); restart();
+
+  function tilt(scene, pad, base = [0, 0]) {
+    scene.addEventListener('pointermove', e => {
+      const r = scene.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      pad.style.transform = `rotateY(${base[0] + x * 14}deg) rotateX(${base[1] - y * 10}deg)`;
+    });
+    scene.addEventListener('pointerleave', () => pad.style.transform = '');
+  }
+  if (!reduce) { tilt($('#heroScene'), $('#heroPad')); tilt($('#tourScene'), $('#tourPad'), [-10, 4]); }
+
+  $$('.tile').forEach(t => t.addEventListener('pointermove', e => {
+    const r = t.getBoundingClientRect();
+    t.style.setProperty('--mx', (e.clientX - r.left) + 'px'); t.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  }));
+
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 });
+  $$('.rv,.mask').forEach(el => io.observe(el));
+
+  const tourGo = switcher($('#tourScreen'));
+  const steps = $$('.step');
+  function setColors(el) { if (el && el.dataset.a1) { document.body.style.setProperty('--a1', el.dataset.a1); document.body.style.setProperty('--a2', el.dataset.a2); } }
+  const so = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const i = +e.target.dataset.i;
+    tourGo(i); setColors(e.target);
+    $('#chNum').textContent = String(i + 1).padStart(2, '0');
+    $('#chBar').style.transform = `scaleX(${(i + 1) / steps.length})`;
+  }), { rootMargin: '-45% 0px -45% 0px' });
+  steps.forEach(s => so.observe(s));
+  const co = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && setColors(e.target)), { rootMargin: '-45% 0px -45% 0px' });
+  $$('[data-a1]:not(.step)').forEach(s => co.observe(s));
+
+  const links = $$('#links a'), pill = $('#pill');
+  function movePill(a) {
+    links.forEach(l => l.classList.toggle('on', l === a));
+    if (!a) { pill.style.width = '0px'; return; }
+    pill.style.width = a.offsetWidth + 'px'; pill.style.transform = `translateX(${a.offsetLeft}px)`;
+  }
+  const no = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) movePill(links.find(l => l.dataset.s === e.target.id) || null); }), { rootMargin: '-40% 0px -55% 0px' });
+  ['top', 'tour', 'features', 'drives', 'driver'].forEach(id => no.observe(document.getElementById(id)));
+
+  let lastY = 0; const nav = $('#nav'), prog = $('#progress');
+  addEventListener('scroll', () => {
+    const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
+    prog.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
+    if (Math.abs(y - lastY) > 4) { nav.classList.toggle('hide', y > lastY && y > 300); lastY = y; }
+  }, { passive: true });
+})();
+</script>
 </body>
 </html>
